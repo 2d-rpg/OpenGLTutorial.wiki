@@ -1,10 +1,10 @@
 # 開発環境
 
-- Language : C++
+- Language : C++ 17
 - IDE : CLion 2018 or Visual Studio 2017
-- Build : CMake 3.12 or MSVC 15
+- Build : CMake 3.13 or MSVC 15
 - OS : macOS Mojave & Windows 10
-- Library : OpenGL, GLFW, GLEW, OpenAL, SDL(検討中)
+- Library : OpenGL, ~~GLUT,~~ GLFW, GLEW, OpenAL, SDL(検討中)
 
 # 導入
 ## macOS Mojave 10.14.2 の場合
@@ -25,10 +25,10 @@ git clone https://github.com/shinjitumala/2D_Game.git
 でcloneし、CLionでimportする.  
 
 **注) GLFWに関して、FindGLFW.cmakeがデフォルトで入っていない．そのため自分で用意する必要がある．**  
-まず、`/Applications/CLion.app/Contents/bin/cmake/mac/share/cmake-3.12/Modules` に**FindGLFW.cmake**を作り、Atomなどのテキストエディタで開く.
+まず、`/Applications/CLion.app/Contents/bin/cmake/mac/share/cmake-3.13/Modules` に**FindGLFW.cmake**を作り、Atomなどのテキストエディタで開く.
 ```
-/Applications/CLion.app/Contents/bin/cmake/mac/share/cmake-3.12/Modules$ touch FindGLFW.cmake
-/Applications/CLion.app/Contents/bin/cmake/mac/share/cmake-3.12/Modules$ atom FindGLFW.cmake
+/Applications/CLion.app/Contents/bin/cmake/mac/share/cmake-3.13/Modules$ touch FindGLFW.cmake
+/Applications/CLion.app/Contents/bin/cmake/mac/share/cmake-3.13/Modules$ atom FindGLFW.cmake
 ```
 中身は、以下のページを参照．一番おすすめなのは一番最初のページ．
 - [CMake で GLFW を見つける](https://qiita.com/benikabocha/items/152bc3a34a0c1e270252)
@@ -38,8 +38,8 @@ git clone https://github.com/shinjitumala/2D_Game.git
 CMakeLists.txtは以下
 
 ```txt:CMakeLists.txt
-cmake_minimum_required(VERSION 3.12)
-project(2D_Game)
+cmake_minimum_required(VERSION 3.13)
+project(OpenGLTutorial)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -47,11 +47,14 @@ find_package(GLFW  REQUIRED)
 find_package(GLEW  REQUIRED)
 find_package(OpenGL  REQUIRED)
 
-add_executable(2D_Game
-        main.cpp)
+add_executable(OpenGLTutorial
+        main.cpp
+        Object.h
+        Shape.h
+        Window.h)
 include_directories( ${GLFW_INCLUDE_DIRS} ${OPENGL_INCLUDE_DIRS}  ${GLEW_INCLUDE_DIRS} )
 
-target_link_libraries(2D_Game ${GLFW_LIBRARIES} ${OPENGL_LIBRARIES} ${GLEW_LIBRARIES} )
+target_link_libraries(OpenGLTutorial ${GLFW_LIBRARIES} ${OPENGL_LIBRARIES} ${GLEW_LIBRARIES} )
 ```
 
 ### 参考ページ
