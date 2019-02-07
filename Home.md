@@ -20,7 +20,7 @@ brew install glew
 ``` 
 HomebrewからOpenGLとGLFWとGLEWをインストール後  
 ```
-git clone https://github.com/shinjitumala/2D_Game.git
+git clone https://github.com/2d-rpg/OpenGLTutorial.git
 ```  
 でcloneし、CLionでimportする.  
 
@@ -59,6 +59,7 @@ target_link_libraries(OpenGLTutorial ${GLFW_LIBRARIES} ${OPENGL_LIBRARIES} ${GLE
 
 ### 参考ページ
 [MacユーザーのためのOpenGL始めかた](https://qiita.com/totepo18/items/b2a6bdb8054f8c9a1cbe)
+
 
 ## Windows 10 の場合
 
