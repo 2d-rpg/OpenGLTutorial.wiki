@@ -64,34 +64,5 @@ const GLuint program(glCreateProgram()); // program = glCreateProgram(); と同�
 - ### シェーダオブジェクトの作成
 
 次に、シェーダのソースプログラムをコンパイルして、シェーダオブジェクトを作成する．
-`glGetShaderiv()`関数を使ってコンパイル時のエラーをチェックし、エラーが発生していれば`glGetShaderInfoLog()`でログを取り出して、エラーメッセージを表示する関数を作成する．関数名は`printShaderInfoLog()`とする．この関数の戻り値は、エラーが発生しなければ`GL_TRUE`、発生すれば`GL_FALSE`．
-```C++:
-/*
- * @fn
- * シェーダオブジェクトのコンパイル結果を表示する
- * @param shader シェーダオブジェクト名
- * @param str コンパイルエラーが発生した場所を示す文字列
- * @return エラーならば0を返す
- */
-GLboolean printShaderInfoLog(GLuint shader, const char *str) {
-    // コンパイル結果を取得する
-    GLint status;
-    glGetShaderiv(shader, GL_COMPILE_STATUS, &status);
-    if (status == GL_FALSE) std::cerr << "Compile Error in " << str << std::endl;
 
-    // シェーダのコンパイル時のログの長さを取得する
-    GLsizei bufSize;
-    glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &bufSize);
-
-    if (bufSize > 1) {
-        // シェーダのコンパイル時のログの内容を取得する
-        std::vector<GLchar> infoLog(bufSize);
-        GLsizei length;
-        glGetShaderInfoLog(shader, bufSize, &length, &infoLog[0]);
-        std::cerr << &infoLog[0] << std::endl;
-    }
-
-    return static_cast<GLboolean>(status);
-}
-```
-**`void glGetShaderiv(GLuint shader, GLenum pname, GLint *params)`** : シェーダオブジェクトの情報を取り出す．
+**`GLuint glCreateShader(GLenum shaderType)`** : シェーダオブジェクトを作成する．戻り値は作成されたシェーダオブジェクト名(番号)で、 作成できれば0でない正の整数、作成できなければ 0 を返す．引数`shaderType`は`GL_VERTEX_SHADER`または`GL_FRAGMENT_SHADER`．
