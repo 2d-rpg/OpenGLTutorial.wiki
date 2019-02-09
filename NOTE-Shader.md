@@ -151,3 +151,7 @@ glLinkProgram(program);
 glUseProgram(program);
 ```
 **`void glUseProgram(GLuint program)`** : 図形の描画に使用するプログラムオブジェクトを指定する．引数`program`に0を指定すると、どのプログラムオブジェクトも使用されなくなる．
+
+- ### <u>補足：`glUseProgram()`関数を実行する位置</u>
+
+`glUseProgram(program);`は、使用するシェーダプログラムが１つしかなければ、`while`ループの前に置くことができるが、シェーダプログラムを描画命令のたびに切り替えて使う場合(通常はこちら)は、この`while`ループの中に置く．なお、シェーダプログラムが不要になれば`glUseProgram(0);`を実行するが、シェーダプログラムは使いっぱなしでも構わない．
