@@ -7,7 +7,7 @@
 
 ## GLFWの主な関数
 
-- **`int glfwInit(void)`** : GLFWを初期化する．ほかの全てのGLFWの関数を実行する前に実行する必要がある．初期化に成功すれば`GL_TRUE`(値は1)、失敗すれば`GL_FALSE`(値は0) を返す．
+- **`int glfwInit(void)`** : GLFWを初期化する．<u>ほかの全てのGLFWの関数を実行する前に</u>実行する必要がある．初期化に成功すれば`GL_TRUE`(値は1)、失敗すれば`GL_FALSE`(値は0) を返す．
 
 - **`GLFWwindow *glfwCreateWindow(int width, int height, const char *title, GLFWmonitor *monitor, GLFWwindow *share)`** : GLFWのウィンドウを作成する．戻り値は作成したウィンドウのハンドル．ウィンドウが開けなければ`NULL`を返す．
   - **monitor**  
