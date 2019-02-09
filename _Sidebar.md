@@ -21,12 +21,20 @@
 - [画像の生成の仕組み](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#%E7%94%BB%E5%83%8F%E3%81%AE%E7%94%9F%E6%88%90)
 
 - [シェーダプログラミング](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#%E3%82%B7%E3%82%A7%E3%83%BC%E3%83%80%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0)
-  - 作業手順
+  - [作業手順](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#%E4%BD%9C%E6%88%90%E6%89%8B%E9%A0%86glsl)
 
-  - シェーダのソースプログラム
+  - [シェーダのソースプログラム](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#%E3%82%B7%E3%82%A7%E3%83%BC%E3%83%80%E3%81%AE%E3%82%BD%E3%83%BC%E3%82%B9%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0vert-frag)
 
-  - プログラムオブジェクトの作成
+  - [1. プログラムオブジェクトの作成](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#1-%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%AE%E4%BD%9C%E6%88%90)
 
-  - シェーダオブジェクトの作成
+  - [2. シェーダオブジェクトの作成](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#2-%E3%82%B7%E3%82%A7%E3%83%BC%E3%83%80%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%AE%E4%BD%9C%E6%88%90)
+
+  - [3. プログラムオブジェクトのリンク](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#3-%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF)
+
+  - [4. シェーダプログラムの使用](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#4-%E3%82%B7%E3%82%A7%E3%83%BC%E3%82%BF%E3%82%99%E3%83%95%E3%82%9A%E3%83%AD%E3%82%AF%E3%82%99%E3%83%A9%E3%83%A0%E3%81%AE%E4%BD%BF%E7%94%A8)
+
+# 図形の描画
+
+
 
 # [現在のシェーダのソースファイル](https://github.com/2d-rpg/OpenGLTutorial/wiki/%E7%8F%BE%E5%9C%A8%E3%81%AE%E3%82%B7%E3%82%A7%E3%83%BC%E3%83%80%E3%81%AE%E3%82%BD%E3%83%BC%E3%82%B9%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB#%E7%8F%BE%E5%9C%A8%E3%81%AE%E3%82%B7%E3%82%A7%E3%83%BC%E3%83%80%E3%81%AE%E3%82%BD%E3%83%BC%E3%82%B9%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB)
