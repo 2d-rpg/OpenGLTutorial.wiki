@@ -53,7 +53,7 @@ void main() {
 
 `out`変数に代入したデータは、レンダリングパイプラインの次のステージに送られる．フラグメントシェーダの`out`変数に代入した値は、フレームバッファのカラーバッファに格納される．`vec4()`は四つの数値を`vec4`型にキャストする．出力変数`fragment`には色を表すR,G,B,およびA(不透明度)の4要素のベクトルを代入する．もしフレームバッファに値を格納しない(画素を描かない)なら、フラグメントシェーダで`discard`命令を実行する．
 
-- ### プログラムオブジェクトの作成
+- ### 1. プログラムオブジェクトの作成
 
 シェーダのソースプログラムをGPUで実行するには、それらをコンパイル・リンクして、シェーダのプログラムオブジェクトを作成する必要がある．まず、`glCreateProgram()`関数で空のプログラムオブジェクトを作成し、`program`という定数に設定する．
 ```C++:
@@ -61,8 +61,85 @@ const GLuint program(glCreateProgram()); // program = glCreateProgram(); と同�
 ```
 **`GLuint glCreateProgram(void)`** : プログラムオブジェクトを作成する．戻り値は作成されたプログラムオブジェクト名(番号)で、作成できれば0でない正の整数、作成できなければ0を返す．
 
-- ### シェーダオブジェクトの作成
+- ### 2. シェーダオブジェクトの作成
 
 次に、シェーダのソースプログラムをコンパイルして、シェーダオブジェクトを作成する．
 
 **`GLuint glCreateShader(GLenum shaderType)`** : シェーダオブジェクトを作成する．戻り値は作成されたシェーダオブジェクト名(番号)で、 作成できれば0でない正の整数、作成できなければ 0 を返す．引数`shaderType`は`GL_VERTEX_SHADER`または`GL_FRAGMENT_SHADER`．
+
+```C++:
+// バーテックスシェーダのソースコードを文字列として読み込む
+static const GLchar *vsrc[];
+
+// シェーダオブジェクトを作成する(vobj)
+const GLuint vobj(glCreateShader(GL_VERTEX_SHADER));
+
+// シェーダのソースプログラムを読み込む
+// sizeof vsrc / sizeof vsrc[0]は配列変数vsrcの要素数 (行数)
+glShaderSource(vobj, sizeof vsrc / sizeof vsrc[0], vsrc, NULL);
+
+// シェーダオブジェクトに読み込まれたソースファイルをコンパイルする
+glCompileShader(vobj);
+```
+
+**`void glShaderSource(GLuint shader, GLsizei count, const GLchar **string, const GLint *length)`** : シェーダのソースプログラムを読み込む．  
+- **shader**  
+`glCreateShader()`関数の戻り値として得たシェーダオブジェクト名 (番号)．
+
+- **count**  
+引数`string`に指定した配列の要素数．
+
+- **string**  
+シェーダのソースプログラムの文字列の配列．行頭が`'#'`の行の行末には`'\n'`が必要．
+
+- **length**  
+`NULL`(`0`)でなければ、`length`の各要素には`string`の対応する要素の文字列の長さ(文字数)を格納する．また、この`length`の要素に負の値を格納したときは、`string`の対応する要素の文字列の終端がヌル文字 (`'¥0'`) になっている必要がある．
+
+**`void glCompileShader(GLuint shader)`** ：シェーダオブジェクトに読み込まれたソースファイルをコンパイルする．引数`shader`はコンパイルするシェーダオブジェクト名(番号)．
+
+シェーダのソースプログラムのコンパイルに成功すれば、それをプログラムオブジェクトに組み込む．組み込んだシェーダオブジェクトは不要な場合、ここで削除マークをつけておく．
+
+```C++:
+glAttachShader(program, vobj);
+glDeleteShader(vobj);
+```
+
+**`void glAttachShader(GLuint program, GLuint shader)`** : プログラムオブジェクト(引数`program`)にシェーダオブジェクト(引数`shader`)を組み込む．
+
+**`void glDetachShader(GLuint program, GLuint shader)`** : プログラムオブジェクトからシェーダオブジェクトを取り外す．
+
+**`void glDeleteShader(GLuint shader)`** : シェーダオブジェクトに削除マークを付ける．
+
+`glDeleteShader()`関数で削除マークを付けたシェーダオブジェクトは、そのシェーダオブジェクトが全てのプログラムオブジェクトから `glDetachShader()`関数によって取り外されたときに削除される．またプログラムオブジェクトが削除されるときには、それに組み込まれているシェ ーダオブジェクトは自動的に取り外される．削除マークが付けられたシェーダオブジェクトは、それを組み込んだプログラムオブジェクトが全て削除された時点で削除される．なお、プログラムオブジェクト自体に削除マークを付けるには、`glDeleteProgram()`関数を用いる．削除マークを付けたプログラムオブジェクトは、どのレンダリングコンテキストでも使用 されなくなったときに削除される．
+
+**`void glDeleteProgram(GLuint program)`** : プログラムオブジェクトに削除マークを付ける．  
+  
+- ### 3. プログラムオブジェクトのリンク
+
+プログラムオブジェクトに必要なシェーダオブジェクトを組み込んだら、プログラムオブジェクトのリンクを行う．その前に、図形の頂点の位置を受け取るattribute変数(変数名`position`)の場所 (index) と、フラグメントシェーダから出力するデータを格納する変数(変数名`fragment`)の出力先 (colorNumber) を指定しておく．これらはいずれも 0 以上の整数．
+
+CPU側のプログラムとGPU側のシェーダプログラムの間のデータの受け渡しは、このような番号を介して行う．これはGPUのハードウェアのレジスタ番号に相当する．
+
+```C++:
+glBindAttribLocation(program, 0, "position");
+glBindFragDataLocation(program, 0, "fragment");
+glLinkProgram(program);
+```
+
+**`void glBindAttribLocation(GLuint program, GLuint index, const GLchar *name)`** : バーテックスシェーダの attribute 変数の場所 (番号) を指定する．attribute 変数はバーテックスシェーダのソースプログラム内では`in`変数として宣言される．
+
+- **index**  
+引数`name`に指定した attribute 変数の場所を示す0以上の整数．デフォルトは0．
+
+- **name**  
+バーテックスシェーダのソースプログラム中の attribute 変数の変数名の文字列．
+
+**`void glBindFragDataLocation(GLuint program, GLuint colorNumber, const char *name)`** : フラグメントシェーダのソースプログラム中の`out`変数にカラーバッファを割り当てる．
+
+- **index**  
+引数`name`に指定した out 変数の場所 (番号) を、0以上の整数で指定する．デフォルトでは0が設定されている．0は標準のフレームバッファのカラーバッファを示す．
+
+- **name**  
+フラグメントシェーダのソースプログラム中の out 変数の変数名の文字列．
+
+**`void glLinkProgram(GLuint program)`** : `program`に指定したプログラムオブジェクトをリンクする．これが成功すれば、シェーダプ ログラムが完成する．
