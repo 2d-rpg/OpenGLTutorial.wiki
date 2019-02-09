@@ -33,6 +33,10 @@
 
   - [4. シェーダプログラムの使用](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#4-%E3%82%B7%E3%82%A7%E3%83%BC%E3%82%BF%E3%82%99%E3%83%95%E3%82%9A%E3%83%AD%E3%82%AF%E3%82%99%E3%83%A9%E3%83%A0%E3%81%AE%E4%BD%BF%E7%94%A8)
 
+  - [5. エラーメッセージの表示](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#5-%E3%82%A8%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%83%E3%82%BB%E3%83%BC%E3%82%B8%E3%81%AE%E8%A1%A8%E7%A4%BA)
+
+  - [6. シェーダのソースプログラムを別のファイルから読み込む](https://github.com/2d-rpg/OpenGLTutorial/wiki/NOTE-Shader#6-%E3%82%B7%E3%82%A7%E3%83%BC%E3%82%BF%E3%82%99%E3%81%AE%E3%82%BD%E3%83%BC%E3%82%B9%E3%83%95%E3%82%9A%E3%83%AD%E3%82%AF%E3%82%99%E3%83%A9%E3%83%A0%E3%82%92%E5%88%A5%E3%81%AE%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%8B%E3%82%89%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%82%80)
+
 # 図形の描画
 
 
