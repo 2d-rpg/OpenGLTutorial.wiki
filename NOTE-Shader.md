@@ -155,3 +155,255 @@ glUseProgram(program);
 - ### <u>補足：`glUseProgram()`関数を実行する位置</u>
 
 `glUseProgram(program);`は、使用するシェーダプログラムが１つしかなければ、`while`ループの前に置くことができるが、シェーダプログラムを描画命令のたびに切り替えて使う場合(通常はこちら)は、この`while`ループの中に置く．なお、シェーダプログラムが不要になれば`glUseProgram(0);`を実行するが、シェーダプログラムは使いっぱなしでも構わない．
+
+- ### 5. エラーメッセージの表示
+
+ここまではシェーダのコンパイルやリンクのときにエラーチェックを行っていなかった．GLSLといえどもプログラミング言語なので、書き間違えればエラーが発生する．その時、必ずエラーメッセージを表示するようにし、間違いを見つけやすくすることが重要である．
+
+そこで `glGetShaderiv()`関数を使ってコンパイル時のエラーをチェックし、エラーが発生していれば`glGetShaderInfoLog()`でログを取り出して、エラーメッセージを表示する関数を作成する．関数名は`printShaderInfoLog()`とする．この関数の戻り値は、エラーが発生しなければ`GL_TRUE`、発生すれば`GL_FALSE`にする．
+
+```C++:
+/*
+ * @fn
+ * シェーダオブジェクトのコンパイル結果を表示する
+ * @param shader シェーダオブジェクト名
+ * @param str コンパイルエラーが発生した場所を示す文字列
+ * @return エラーが発生しなければGL_TRUE、発生すればGL_FALSE
+ */
+GLboolean printShaderInfoLog(GLuint shader, const char *str)
+{
+    // コンパイル結果を取得する
+    GLint status;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &status);
+    if (status == GL_FALSE) std::cerr << "Compile Error in " << str << std::endl;
+
+    // シェーダのコンパイル時のログの長さを取得する
+    GLsizei bufSize;
+    glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &bufSize);
+
+    if (bufSize > 1)
+    {
+        // シェーダのコンパイル時のログの内容を取得する
+        std::vector<GLchar> infoLog(bufSize);
+        GLsizei length;
+        glGetShaderInfoLog(shader, bufSize, &length, &infoLog[0]);
+        std::cerr << &infoLog[0] << std::endl;
+    }
+
+    return static_cast<GLboolean>(status);
+}
+```
+
+**`void glGetShaderiv(GLuint shader, GLenum pname, GLint *params)`** : シェーダオブジェクトの情報を取り出す．
+
+- **shader**  
+情報を取り出すシェーダオブジェクト．
+
+- **pname**  
+シェーダオブジェクトから取り出す情報の種類．以下のものが指定できる．
+  - `GL_SHADER_TYPE`  
+  `shader`に指定したシェーダオブジェクトのシェーダの種類 (`GL_VERTEX_SHADER`, `GL_FRAGMENT_SHADER`) を調べて`*params`に格納する．
+  - `GL_DELETE_STATUS`  
+  `shader`に指定したシェーダオブジェクトに`glDeleteShader()`関数によって削除マークが付けられているかどうかを調べて、削除マークがついていれは`゙GL_TRUE`、ついていなけれは`゙GL_FALSE`を`*params`に格納する．
+  - `GL_COMPILE_STATUS`  
+  `shader`に指定したシェーダオブジェクトのコンパイルが成功したかどうかを調べて、成功していれは`゙GL_TRUE`、失敗していれは`゙GL_FALSE`を`*params`に格納する．
+  - `GL_INFO_LOG_LENGTH`  
+  `shader`に指定したシェーダオブジェクトのコンパイル時に生成されたログの長さを調べて`*params`に格納します。ログがなければ0を格納する．
+  - `GL_SHADER_SOURCE_LENGTH`  
+  `shader`に指定したシェーダオブジェクトのソースプログラムの長さを調べて`*params`に格納します。ソースプログラムがなければ0を格納する．
+
+- **params**  
+取り出した情報の格納先．
+
+**`void glGetShaderInfoLog(GLuint shader, GLsizei maxLength, GLsizei *length, GLchar *infoLog)`** : シェーダオブジェクトのコンパイル時のログを取り出す．
+
+  - **shader**  
+  情報を取り出すシェーダオブジェクト．
+
+  - **maxLength**  
+  取り出すログの最大の長さ．引数`infoLog`に指定するログの格納先の大きさは、これより小さくなければならない．
+
+  - **length**  
+  取り出したログの実際の長さの格納先．
+
+  - **infoLog**  
+  取り出したログの格納先．
+
+同様に、リンクの際には`glGetProgramiv()`を使ってエラーの発生をチェックし、エラーが発生していれば`glGetShaderInfoLog()`でログを取り出して、エラーメッセージを表示する．
+
+なお、リンクが成功しても作成されたシェーダのプログラムオブジェクトが実行できない場合がある．これは描画を実行する前に`glValidateProgram()`を使って実行可能かどうかを調べて`glGetProgramiv()`で判定することができる．
+
+```C++:
+*
+ * @fn
+ * プログラムオブジェクトのリンク結果を表示する
+ * @param program プログラムオブジェクト名
+ * @return エラーが発生しなければGL_TRUE、発生すればGL_FALSE
+ */
+GLboolean printProgramInfoLog(GLuint program)
+{
+    // リンク結果を取得する
+    GLint status;
+    glGetProgramiv(program, GL_LINK_STATUS, &status);
+    if (status == GL_FALSE) std::cerr << "Link Error." << std::endl;
+
+    // シェーダのリンク時のログの長さを取得する
+    GLsizei bufSize;
+    glGetProgramiv(program, GL_INFO_LOG_LENGTH, &bufSize);
+
+    if (bufSize > 1)
+    {
+        // シェーダのリンク時のログ内容を取得する
+        std::vector<GLchar> infoLog(bufSize);
+        GLsizei length;
+        glGetProgramInfoLog(program, bufSize, &length, &infoLog[0]);
+        std::cerr << &infoLog[0] << std::endl;
+    }
+
+    return static_cast<GLboolean>(status);
+}
+```
+
+```C++:
+/*
+ * @fn
+ * プログラムオブジェクトの実行可能結果を表示する
+ * @param program プログラムオブジェクト名
+ * @return エラーが発生しなければGL_TRUE、発生すればGL_FALSE
+ */
+GLboolean printVlidateInfoLog(GLuint program)
+{
+    // 実行可能結果を取得する
+    glValidateProgram(program);
+    GLint status;
+    glGetProgramiv(program, GL_VALIDATE_STATUS, &status);
+    if (status == GL_FALSE) std::cerr << "Validate Error." << std::endl;
+
+    // シェーダの描画実行時のログの長さを取得する
+    GLsizei bufSize;
+    glGetProgramiv(program, GL_INFO_LOG_LENGTH, &bufSize);
+
+    if (bufSize > 1)
+    {
+        // シェーダのリンク時のログ内容を取得する
+        std::vector<GLchar> infoLog(bufSize);
+        GLsizei length;
+        glGetProgramInfoLog(program, bufSize, &length, &infoLog[0]);
+        std::cerr << &infoLog[0] << std::endl;
+    }
+
+    return static_cast<GLboolean>(status);
+}
+```
+
+**`void glGetProgramiv(GLuint program, GLenum pname, GLint *params)`** : プログラムオブジェクトの情報を取り出す．
+
+- **program**  
+情報を取り出すプログラムオブジェクト．
+
+- **pname**  
+プログラムオブジェクトから取り出す情報の種類．以下のものが指定できる．これら以外にもある([詳細](https://www.khronos.org/registry/OpenGL-Refpages/gl4/html/glGetProgram.xhtml))．
+
+  - `GL_DELETE_STATUS`  
+  `program`に指定したプログラムオブジェクトに`glDeleteProgram()`関数によって削除マークが付けられているかどうかを調べて、削除マークがついていれは`゙GL_TRUE`、ついていなけれは`゙GL_FALSE`を`*params`に格納する．
+  - `GL_LINK_STATUS`  
+  `program`に指定したプログラムオブジェクトのリンクが成功したかどうかを調べて、成功していれは`゙GL_TRUE`、失敗していれは`゙GL_FALSE`を`*params`に格納する．
+  - `GL_VALIDATE_STATUS`  
+  `program`に指定したプログラムオブジェクトの`glValidateProgram()`関数による検証結果を、`*params`に格納する、`*params`にはプログラムオブジェクトが現在のOpenGLの状態で実行可能なら`GL_TRUE`、実行できなけれは`゙GL_FALSE`が格納される．
+  - `GL_INFO_LOG_LENGTH`  
+  `program`に指定したプログラムオブジェクトのリンク時に生成されたログの長さを調べて`*params`に格納します。ログがなければ0を格納する．
+  - `GL_ATTACHED_SHADERS`  
+  `program`に指定したプログラムオブジェクトに組み込まれているシェーダオブジェクトの数を調べて`*params`に格納する．
+
+- **params**  
+取り出した情報の格納先．
+
+**`void glValidateProgram(GLuint program)`** : プログラムオブジェクトが現在のOpenGLの状態で実行可能かどうかを検証する．引数`program`は検証するプログラムオブジェクト．結果は`glGetProgramiv()`関数の引数`pname`に`GL_VALIDATE_STATUS`を指定して取り出す．
+
+**`void glGetProgramInfoLog(GLuint program, GLsizei maxLength, GLsizei *length, GLchar *infoLog)`** : シェーダオブジェクトのコンパイル時のログを取り出す．
+
+  - **program**  
+  ログを取り出すプログラムオブジェクト．
+
+  - **maxLength**  
+  取り出すログの最大の長さ．引数`infoLog`に指定するログの格納先の大きさは、これより小さくなければならない．
+
+  - **length**  
+  取り出したログの実際の長さの格納先．
+
+  - **infoLog**  
+  取り出したログの格納先．
+
+シェーダのコンパイル直後のシェーダオブジェクトに対して`printShaderInfoLog()`を使ってエラーをチェックする．またリンク直後のプログラムオブジェトに対して`printProgramInfoLog()`を使ってエラーをチェックする．もしリンクに失敗していれば作成したプログラムオブジェクトを削除し、0を返す．
+
+- ### 6. シェーダのソースプログラムを別のファイルから読み込む
+
+シェーダのソースプログラムを別のファイルにして、C++のプログラムから実行時に読み込むようにする．こうすると、シェーダのソースプログラムに変更を加えたときにC++のプログラムをコンパイルし直さずに済む．
+
+```C++:
+/*
+ * @fn
+ * シェーダのソースファイルを読み込んだメモリを返す
+ * @param name シェーダのソースファイル名
+ * @param buffer 読み込んだソースファイルのテキスト
+ * @return 読み込み成功時のみtrueを返す
+ */
+bool readShaderSource(const char *name, std::vector<GLchar> &buffer)
+{
+    // ファイル名がNULLだった
+    if (name == nullptr) return false;
+
+    // ソースファイルを開く
+    std::ifstream file(name, std::ios::binary);
+    if (file.fail()) {
+        // 開けなかった
+        std::cerr << "Error: Can't open source file: " << name << std::endl;
+        return false;
+    }
+
+    // ファイルの末尾に移動し現在位置(=ファイルサイズ)を得る
+    file.seekg(0L, std::ios::end);
+    auto length = static_cast<GLsizei>(file.tellg());
+
+    // ファイルサイズのメモリを確保
+    buffer.resize(length + 1);
+
+    // ファイルを先頭から読み込む
+    file.seekg(0L, std::ios::beg);
+    file.read(buffer.data(), length);
+    buffer[length] = '\0';
+
+    if (file.fail()) {
+        // うまく読み込めなかった
+        std::cerr << "Error; Could not read source file: " << name << std::endl;
+        file.close();
+        return false;
+    }
+
+    // 読み込み成功
+    file.close();
+    return true;
+}
+```
+
+さらに、この関数を使ってシェーダのソースファイルを読み込み、`createProgram()`関数を使ってプログラムオブジェクトを作成する関数`loadProgram()`を作成する．
+```C++:
+/*
+ * @fn
+ * シェーダのソースファイルを読み込んでプログラムオブジェクトを作成する
+ * @param vert バーテックスシェーダのソースファイル名
+ * @param frag フラグメントシェーダのソースファイル名
+ * @return エラーならば0を返す
+ */
+GLuint loadProgram(const char *vert, const char *frag)
+{
+    // シェーダのソースファイルを読み込む
+    std::vector<GLchar> vsrc;
+    const bool vstat(readShaderSource(vert, vsrc));
+    std::vector<GLchar> fsrc;
+    const bool fstat(readShaderSource(frag, fsrc));
+
+    // プログラムオブジェクトを作成する
+    return vstat && fstat ? createProgram(vsrc.data(), fsrc.data()) : 0;
+}
+```
