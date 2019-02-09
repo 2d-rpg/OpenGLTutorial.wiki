@@ -143,3 +143,11 @@ glLinkProgram(program);
 フラグメントシェーダのソースプログラム中の out 変数の変数名の文字列．
 
 **`void glLinkProgram(GLuint program)`** : `program`に指定したプログラムオブジェクトをリンクする．これが成功すれば、シェーダプ ログラムが完成する．
+
+- ### 4. シェーダプログラムの使用
+
+図形の描画を行う前に、`glUseProgram()`関数で使用するプログラムオブジェクトを指定する．
+```C++:
+glUseProgram(program);
+```
+**`void glUseProgram(GLuint program)`** : 図形の描画に使用するプログラムオブジェクトを指定する．引数`program`に0を指定すると、どのプログラムオブジェクトも使用されなくなる．
