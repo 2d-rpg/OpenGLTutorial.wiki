@@ -31,8 +31,8 @@
 
 - **バーテックスシェーダのソースプログラム point.vert**  
 描画する図形の頂点の位置をそのままレンダリングパイプラインの次のステージに送る場合．
-```
-#version 150 core
+```GLSL:point.vert
+#version 410 core
 in vec4 position;
 void main() {
   gl_Position = position;
@@ -43,8 +43,8 @@ void main() {
 
 - **フラグメントシェーダのソースプログラム point.frag**  
 画素に赤色を設定する場合．
-```
-#version 150 core
+```GLSL:point.frag
+#version 410 core
 out vec4 fragment;
 void main() {
   fragment = vec4(1.0, 0.0, 0.0, 1.0);
@@ -56,7 +56,7 @@ void main() {
 - ### 1. プログラムオブジェクトの作成
 
 シェーダのソースプログラムをGPUで実行するには、それらをコンパイル・リンクして、シェーダのプログラムオブジェクトを作成する必要がある．まず、`glCreateProgram()`関数で空のプログラムオブジェクトを作成し、`program`という定数に設定する．
-```C++:
+```C++:main.cpp
 const GLuint program(glCreateProgram()); // program = glCreateProgram(); と同じ
 ```
 **`GLuint glCreateProgram(void)`** : プログラムオブジェクトを作成する．戻り値は作成されたプログラムオブジェクト名(番号)で、作成できれば0でない正の整数、作成できなければ0を返す．
@@ -67,7 +67,7 @@ const GLuint program(glCreateProgram()); // program = glCreateProgram(); と同�
 
 **`GLuint glCreateShader(GLenum shaderType)`** : シェーダオブジェクトを作成する．戻り値は作成されたシェーダオブジェクト名(番号)で、 作成できれば0でない正の整数、作成できなければ 0 を返す．引数`shaderType`は`GL_VERTEX_SHADER`または`GL_FRAGMENT_SHADER`．
 
-```C++:
+```C++:main.cpp
 // バーテックスシェーダのソースコードを文字列として読み込む
 static const GLchar *vsrc[];
 
@@ -99,7 +99,7 @@ glCompileShader(vobj);
 
 シェーダのソースプログラムのコンパイルに成功すれば、それをプログラムオブジェクトに組み込む．組み込んだシェーダオブジェクトは不要な場合、ここで削除マークをつけておく．
 
-```C++:
+```C++:main.cpp
 glAttachShader(program, vobj);
 glDeleteShader(vobj);
 ```
@@ -120,7 +120,7 @@ glDeleteShader(vobj);
 
 CPU側のプログラムとGPU側のシェーダプログラムの間のデータの受け渡しは、このような番号を介して行う．これはGPUのハードウェアのレジスタ番号に相当する．
 
-```C++:
+```C++:main.cpp
 glBindAttribLocation(program, 0, "position");
 glBindFragDataLocation(program, 0, "fragment");
 glLinkProgram(program);
@@ -147,7 +147,7 @@ glLinkProgram(program);
 - ### 4. シェーダプログラムの使用
 
 図形の描画を行う前に、`glUseProgram()`関数で使用するプログラムオブジェクトを指定する．
-```C++:
+```C++:main.cpp
 glUseProgram(program);
 ```
 **`void glUseProgram(GLuint program)`** : 図形の描画に使用するプログラムオブジェクトを指定する．引数`program`に0を指定すると、どのプログラムオブジェクトも使用されなくなる．
@@ -162,7 +162,7 @@ glUseProgram(program);
 
 そこで `glGetShaderiv()`関数を使ってコンパイル時のエラーをチェックし、エラーが発生していれば`glGetShaderInfoLog()`でログを取り出して、エラーメッセージを表示する関数を作成する．関数名は`printShaderInfoLog()`とする．この関数の戻り値は、エラーが発生しなければ`GL_TRUE`、発生すれば`GL_FALSE`にする．
 
-```C++:
+```C++:main.cpp
 /*
  * @fn
  * シェーダオブジェクトのコンパイル結果を表示する
@@ -233,8 +233,8 @@ GLboolean printShaderInfoLog(GLuint shader, const char *str)
 
 なお、リンクが成功しても作成されたシェーダのプログラムオブジェクトが実行できない場合がある．これは描画を実行する前に`glValidateProgram()`を使って実行可能かどうかを調べて`glGetProgramiv()`で判定することができる．
 
-```C++:
-*
+```C++:main.cpp
+/*
  * @fn
  * プログラムオブジェクトのリンク結果を表示する
  * @param program プログラムオブジェクト名
@@ -264,7 +264,7 @@ GLboolean printProgramInfoLog(GLuint program)
 }
 ```
 
-```C++:
+```C++:main.cpp
 /*
  * @fn
  * プログラムオブジェクトの実行可能結果を表示する
@@ -340,7 +340,7 @@ GLboolean printVlidateInfoLog(GLuint program)
 
 シェーダのソースプログラムを別のファイルにして、C++のプログラムから実行時に読み込むようにする．こうすると、シェーダのソースプログラムに変更を加えたときにC++のプログラムをコンパイルし直さずに済む．
 
-```C++:
+```C++:main.cpp
 /*
  * @fn
  * シェーダのソースファイルを読み込んだメモリを返す
@@ -387,7 +387,7 @@ bool readShaderSource(const char *name, std::vector<GLchar> &buffer)
 ```
 
 さらに、この関数を使ってシェーダのソースファイルを読み込み、`createProgram()`関数を使ってプログラムオブジェクトを作成する関数`loadProgram()`を作成する．
-```C++:
+```C++:main.cpp
 /*
  * @fn
  * シェーダのソースファイルを読み込んでプログラムオブジェクトを作成する
